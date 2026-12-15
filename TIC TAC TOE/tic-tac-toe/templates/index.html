@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tic-Tac-Toe — Modern Arcade</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body>
+  <div class="bg-orb bg-orb-blue" aria-hidden="true"></div>
+  <div class="bg-orb bg-orb-pink" aria-hidden="true"></div>
+
+  <main class="app-shell">
+    <header class="app-header">
+      <div class="brand">
+        <h1>Tic-Tac-Toe</h1>
+        <p class="subtitle">Classic strategy with an unbeatable AI</p>
+      </div>
+
+      <div class="mode-switch" role="group" aria-label="Game Mode">
+        <button
+          type="button"
+          id="mode-pvc"
+          class="mode-btn active"
+          data-mode="pvc"
+          aria-pressed="true"
+        >
+          Vs Computer
+        </button>
+        <button
+          type="button"
+          id="mode-pvp"
+          class="mode-btn"
+          data-mode="pvp"
+          aria-pressed="false"
+        >
+          2 Players
+        </button>
+      </div>
+    </header>
+
+    <section class="players-bar" aria-label="Player Names">
+      <div class="name-field name-field-x">
+        <label for="player-x-input">
+          <span class="mark-pill mark-x">X</span>
+          <span>Player X</span>
+        </label>
+        <input
+          type="text"
+          id="player-x-input"
+          maxlength="20"
+          placeholder="Player X"
+          autocomplete="off"
+        />
+      </div>
+
+      <div class="name-field name-field-o">
+        <label for="player-o-input">
+          <span class="mark-pill mark-o">O</span>
+          <span id="player-o-label">Computer</span>
+        </label>
+        <input
+          type="text"
+          id="player-o-input"
+          maxlength="20"
+          placeholder="Player O"
+          autocomplete="off"
+          disabled
+        />
+      </div>
+    </section>
+
+    <section class="scoreboard" aria-label="Scoreboard">
+      <div id="score-card-x" class="score-card score-x active-turn">
+        <div class="score-header">
+          <span class="score-mark">X</span>
+          <span id="score-name-x" class="score-name">Player X</span>
+        </div>
+        <div id="score-value-x" class="score-value">0</div>
+      </div>
+
+      <div id="score-card-draws" class="score-card score-draws">
+        <div class="score-header">
+          <span class="score-name">Draws</span>
+        </div>
+        <div id="score-value-draws" class="score-value">0</div>
+      </div>
+
+      <div id="score-card-o" class="score-card score-o">
+        <div class="score-header">
+          <span class="score-mark">O</span>
+          <span id="score-name-o" class="score-name">Computer</span>
+        </div>
+        <div id="score-value-o" class="score-value">0</div>
+      </div>
+    </section>
+
+    <div id="turn-banner" class="turn-banner turn-x" role="status" aria-live="polite">
+      <span class="turn-dot" aria-hidden="true"></span>
+      <span id="turn-text">Player X's Turn</span>
+    </div>
+
+    <section class="board-wrapper" aria-label="Tic-Tac-Toe Board">
+      <div id="game-board" class="game-board" role="grid" aria-label="3 by 3 game grid">
+        <button type="button" class="cell" data-index="0" aria-label="Row 1 Column 1"></button>
+        <button type="button" class="cell" data-index="1" aria-label="Row 1 Column 2"></button>
+        <button type="button" class="cell" data-index="2" aria-label="Row 1 Column 3"></button>
+        <button type="button" class="cell" data-index="3" aria-label="Row 2 Column 1"></button>
+        <button type="button" class="cell" data-index="4" aria-label="Row 2 Column 2"></button>
+        <button type="button" class="cell" data-index="5" aria-label="Row 2 Column 3"></button>
+        <button type="button" class="cell" data-index="6" aria-label="Row 3 Column 1"></button>
+        <button type="button" class="cell" data-index="7" aria-label="Row 3 Column 2"></button>
+        <button type="button" class="cell" data-index="8" aria-label="Row 3 Column 3"></button>
+      </div>
+    </section>
+
+    <div class="controls">
+      <button type="button" id="restart-btn" class="btn btn-secondary">
+        Restart Game
+      </button>
+      <button type="button" id="new-game-btn" class="btn btn-primary">
+        New Game
+      </button>
+    </div>
+
+    <div id="toast" class="toast hidden" role="alert"></div>
+  </main>
+
+  <!-- Result Modal -->
+  <div
+    id="result-modal"
+    class="modal-overlay hidden"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="modal-title"
+  >
+    <div class="modal-card">
+      <button
+        type="button"
+        id="modal-close-btn"
+        class="modal-close"
+        aria-label="Close modal and view board"
+      >
+        &times;
+      </button>
+
+      <div id="modal-badge" class="modal-badge badge-win-x" aria-hidden="true">X</div>
+      <h2 id="modal-title" class="modal-title">Congratulations!</h2>
+      <p id="modal-message" class="modal-message">Player X wins the round!</p>
+
+      <div class="modal-scores">
+        <div class="modal-score-item">
+          <span id="modal-name-x" class="modal-score-label text-x">Player X</span>
+          <strong id="modal-score-x">0</strong>
+        </div>
+        <div class="modal-score-item">
+          <span class="modal-score-label">Draws</span>
+          <strong id="modal-score-draws">0</strong>
+        </div>
+        <div class="modal-score-item">
+          <span id="modal-name-o" class="modal-score-label text-o">Computer</span>
+          <strong id="modal-score-o">0</strong>
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" id="modal-restart-btn" class="btn btn-primary">
+          Play Again
+        </button>
+        <button type="button" id="modal-new-game-btn" class="btn btn-secondary">
+          New Game
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>
